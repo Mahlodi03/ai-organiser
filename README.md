@@ -2,7 +2,7 @@
 
 An AI-powered tool that turns messy notes into a short summary and a clear list of action items, and keeps every action item from every note organised in one place.
 
-**Live app:** [paste your Vercel link here]
+**Live app:** https://ai-organiser-six.vercel.app
 
 ## What it does
 
