@@ -10,3 +10,21 @@ export type ExtractResult = {
   summary: string;
   actionItems: ActionItem[];
 };
+
+export type SavedNote = {
+  id: string;
+  title: string;
+  summary: string;
+  createdAt: string;
+};
+
+export type SavedItem = ActionItem & {
+  id: string;
+  noteId: string;
+  done: boolean;
+};
+
+export type OrganiserData = {
+  notes: SavedNote[];
+  items: SavedItem[];
+};
