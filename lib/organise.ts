@@ -49,3 +49,18 @@ export function filterAndSort(items: SavedItem[], view: View, today: string) {
 export function countFor(items: SavedItem[], view: View, today: string) {
   return filterAndSort(items, view, today).length;
 }
+
+export function topThree(items: SavedItem[], today: string) {
+  return filterAndSort(items, "all", today)
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const byRank = rank(a.item, today) - rank(b.item, today);
+      if (byRank !== 0) return byRank;
+      const aMine = a.item.owner === "Me" ? 0 : 1;
+      const bMine = b.item.owner === "Me" ? 0 : 1;
+      if (aMine !== bMine) return aMine - bMine;
+      return a.index - b.index;
+    })
+    .slice(0, 3)
+    .map(({ item }) => item);
+}

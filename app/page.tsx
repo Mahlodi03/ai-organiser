@@ -3,7 +3,8 @@
 import { useState, useSyncExternalStore } from "react";
 import type { ExtractResult, SavedItem } from "@/lib/types";
 import { addNote, clearAll, deleteNote, getServerSnapshot, getSnapshot, subscribe, toggleDone } from "@/lib/store";
-import { VIEWS, countFor, daysUntil, filterAndSort, status, type View } from "@/lib/organise";
+import { VIEWS, countFor, daysUntil, filterAndSort, status, topThree, type View } from "@/lib/organise";
+import { whatsappUpdate } from "@/lib/whatsapp";
 
 function localToday() {
   return new Date().toLocaleDateString("en-CA");
@@ -39,11 +40,25 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<View>("all");
   const [confirmClear, setConfirmClear] = useState(false);
-  
+  const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
 
   const today = useSyncExternalStore(subscribeToNothing, localToday, () => "");
   const noteTitles = new Map(data.notes.map((note) => [note.id, note.title]));
   const visibleItems = filterAndSort(data.items, view, today);
+  const focus = topThree(data.items, today);
+
+  async function copyUpdate(noteId: string) {
+    const note = data.notes.find((n) => n.id === noteId);
+    if (!note) return;
+    const text = whatsappUpdate(note, data.items.filter((item) => item.noteId === noteId));
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedNoteId(noteId);
+      setTimeout(() => setCopiedNoteId(null), 2000);
+    } catch {
+      setError("Could not copy to the clipboard. Please try again.");
+    }
+  }
 
   async function handleExtract() {
     setLoading(true);
@@ -98,6 +113,31 @@ export default function Home() {
           <p className="mt-2 text-sm text-zinc-500">
             {latest.actionItems.length} action item{latest.actionItems.length === 1 ? "" : "s"} added to your list.
           </p>
+        </section>
+      )}
+
+      {focus.length > 0 && (
+        <section className="mt-10 rounded-xl border-2 border-black p-4 dark:border-white">
+          <h2 className="text-xl font-semibold">Today&rsquo;s Top 3</h2>
+          <p className="text-sm text-zinc-500">What matters most right now: overdue tasks first, then this week’s tasks with your own first, then everything else.</p>
+          <ol className="mt-3 space-y-2">
+            {focus.map((item, index) => (
+              <li key={item.id} className="flex items-start gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black text-sm font-bold text-white dark:bg-white dark:text-black">
+                  {index + 1}
+                </span>
+                <div className="flex-1">
+                  <p className="font-medium">{item.task}</p>
+                  <p className="text-sm text-zinc-500">
+                    {item.owner ?? "Unassigned"} · {dueLabel(item, today)}
+                  </p>
+                </div>
+                <button className="text-sm underline" onClick={() => toggleDone(item.id)}>
+                  Done
+                </button>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
@@ -156,9 +196,14 @@ export default function Home() {
                     <p className="font-medium">{note.title}</p>
                     <p className="text-xs text-zinc-500">{new Date(note.createdAt).toLocaleString()}</p>
                   </div>
-                  <button className="text-sm text-red-600" onClick={() => deleteNote(note.id)}>
-                    Delete
-                  </button>
+                  <div className="flex shrink-0 gap-3">
+                    <button className="text-sm text-emerald-700 dark:text-emerald-400" onClick={() => copyUpdate(note.id)}>
+                      {copiedNoteId === note.id ? "Copied!" : "Copy as WhatsApp update"}
+                    </button>
+                    <button className="text-sm text-red-600" onClick={() => deleteNote(note.id)}>
+                      Delete
+                    </button>
+                  </div>
                 </div>
                 <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{note.summary}</p>
               </li>

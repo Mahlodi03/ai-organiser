@@ -10,6 +10,8 @@ An AI-powered tool that turns messy notes into a short summary and a clear list 
 - **Keep you organised:** every action item is saved in one list across all your notes, sorted so the most urgent work comes first. Each task shows which note it came from.
 - **Views:** To do, Overdue, Due this week, Needs clarifying and Done. Coloured borders show urgency at a glance: red (overdue), amber (due this week), green (later), grey (no date).
 - **Honest about gaps:** when the notes don't say who owns a task or when it's due, the app shows "Unassigned" or "No date" and explains what needs clarifying, instead of guessing.
+- **WhatsApp updates:** in South Africa, most teams, study groups and families coordinate on WhatsApp. Instead of making people copy tasks by hand, the organiser writes the update for them, so the action items actually reach the people who own them.
+- **Top 3 instead of a long list:** a long list is easy to ignore. Showing only three tasks, with my own tasks first when deadlines are close, tells me exactly where to start.
 
 ## How to run it locally
 
